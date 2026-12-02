@@ -1,0 +1,11 @@
+# Python cache files
+__pycache__/
+*.pyc
+
+# Mac and Jupyter clutter
+.DS_Store
+.ipynb_checkpoints/
+
+# Kept out of the public repo
+Large_Project.pdf
+csp_test.ipynb
