@@ -149,3 +149,74 @@ def generate_board(seed=None): #With seed=None, every call gives a different boa
         if is_valid:
             alarm_cells = get_alarm_cells(prohibited_cells)
             return prohibited_cells, alarm_cells
+
+# ---------------------------------------------------------------------------
+# Handwritten digit images on the board
+#
+# Game rule: every cell except the start, the exit and the 3 prohibited cells
+# gets one random MNIST image (36 - 5 = 31 images). They stay fixed for the game.
+# The exact-total and most-copies missions use them; in the fewest-steps
+# mission they are still on the board but the robot ignores them.
+#
+# Images come from the MNIST TEST set, which the classifier never trained on.
+# One image = a 28 x 28 numpy array of integers 0..255 (see digit_data.py).
+#
+# WHO MAY SEE WHAT:
+#   images[cell]      -> the robot may look at this, but only while standing on cell
+#   true_labels[cell] -> the hidden answer; only the simulator may read it
+#                        (to check whether a "collect" was correct)
+# ---------------------------------------------------------------------------
+
+# The MNIST test set is loaded once and then reused (loading it every game is slow)
+_test_set = None
+
+
+def get_test_set():
+    global _test_set
+    if _test_set is None:
+        # Imported here, not at the top, so the CSP part of this file
+        # still works without PyTorch installed
+        from digit_data import load_test
+        _test_set = load_test()
+    return _test_set  # (images, labels)
+
+
+def cells_that_get_images(prohibited_cells):
+    # Every cell that is not the start, the exit, or prohibited
+    cells = []
+    for row in range(GRID_ROWS):
+        for col in range(GRID_COLS):
+            cell = (row, col)
+            if cell != START and cell != EXIT and cell not in prohibited_cells:
+                cells.append(cell)
+    return cells  # 31 cells on every valid board
+
+
+def generate_board_images(prohibited_cells, seed=None):
+    # Pick a different random test image for each cell
+    rng = random.Random(seed)  # same seed gives the same images on the same cells
+    test_images, test_labels = get_test_set()
+
+    cells = cells_that_get_images(prohibited_cells)
+    # rng.sample picks distinct positions, so no image appears twice on one board
+    picked = rng.sample(range(len(test_images)), len(cells))
+
+    images = {}
+    true_labels = {}
+    for cell, index in zip(cells, picked):
+        images[cell] = test_images[index]
+        true_labels[cell] = int(test_labels[index])
+    return images, true_labels  # two dictionaries keyed by cell
+
+
+def generate_board_with_images(seed=None):
+    # One call builds a complete hidden board: prohibited cells, alarms and digit images
+    prohibited_cells, alarm_cells = generate_board(seed)
+    images, true_labels = generate_board_images(prohibited_cells, seed)
+    return prohibited_cells, alarm_cells, images, true_labels
+
+
+def count_copies(true_labels, digit):
+    # How many cells hold the given digit (the best possible score for most-copies)
+    # Simulator/evaluation only: it reads the hidden labels
+    return sum(1 for label in true_labels.values() if label == digit)

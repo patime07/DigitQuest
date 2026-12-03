@@ -18,11 +18,9 @@ if classifier.should_collect(confidence):
 ## How to put digits on a board
 
 ```python
-from board import generate_board
-from board_images import generate_board_images
+from board import generate_board_with_images
 
-prohibited_cells, alarm_cells = generate_board(seed=7)
-images, true_labels = generate_board_images(prohibited_cells, seed=7)
+prohibited_cells, alarm_cells, images, true_labels = generate_board_with_images(seed=7)
 ```
 
 - `images[cell]` is what the robot sees, and **only while standing on that cell**.
@@ -71,7 +69,7 @@ pip install -r requirements.txt
 python train_classifier.py     # about 1-2 minutes on a laptop CPU; downloads MNIST to data/
 python choose_threshold.py     # picks the threshold on the dev set
 python evaluate_classifier.py  # final test numbers and figures
-python board_images.py         # example board with digits
+python plot_board.py           # accepted/rejected boards + a board with digits
 python -m pytest               # checks
 ```
 
@@ -89,5 +87,6 @@ Retraining on a different computer can change the model's last digits slightly.
 | `choose_threshold.py` | Picks the threshold on dev data and plots the trade-off |
 | `evaluate_classifier.py` | Final test score and figures |
 | `digit_classifier.py` | The robot's interface: `predict` and `should_collect` |
-| `board_images.py` | Places digit images on a board, and draws it |
+| `board.py` (end of file) | Places digit images on a board (`generate_board_with_images`) |
+| `plot_board.py` | Draws boards, including `show_board_with_images` |
 | `test_classifier.py` | Tests |

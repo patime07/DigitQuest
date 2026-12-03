@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from board import START, EXIT, generate_board
-from board_images import generate_board_images, cells_that_get_images
+from board import generate_board_images, cells_that_get_images, generate_board_with_images, count_copies
 from digit_data import load_test, images_to_tensor
 from digit_model import MODEL_PATH
 from choose_threshold import THRESHOLD_PATH
@@ -77,3 +77,10 @@ def test_should_collect_uses_threshold():
     classifier = DigitClassifier()
     assert classifier.should_collect(classifier.threshold)
     assert not classifier.should_collect(classifier.threshold - 0.01)
+
+
+def test_generate_board_with_images_matches_parts():
+    prohibited_cells, alarm_cells, images, true_labels = generate_board_with_images(seed=7)
+    assert (prohibited_cells, alarm_cells) == generate_board(seed=7)
+    assert len(images) == 31
+    assert count_copies(true_labels, 1) == sum(1 for d in true_labels.values() if d == 1)
