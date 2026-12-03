@@ -9,3 +9,9 @@ __pycache__/
 # Kept out of the public repo
 Large_Project.pdf
 csp_test.ipynb
+
+# Local Python environment (each person creates their own)
+.venv/
+
+# MNIST download (65 MB). Recreated automatically by digit_data.py
+data/
